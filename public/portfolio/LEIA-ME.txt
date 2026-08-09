@@ -1,0 +1,6 @@
+Coloque aqui as fotos do portfólio (JPG, PNG ou WebP).
+
+O site exibe automaticamente todas as imagens desta pasta na página /portfolio.
+
+Dica: imagens na vertical ou horizontal funcionam bem. Renomeie para algo
+descritivo, ex.: "polimento-antes-depois.jpg".

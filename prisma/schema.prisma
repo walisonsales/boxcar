@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Service {
+  id              String    @id @default(cuid())
+  name            String
+  slug            String    @unique
+  description     String
+  priceCents      Int
+  durationMinutes Int
+  image           String?
+  featured        Boolean   @default(false)
+  active          Boolean   @default(true)
+  sort            Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  date        String
+  startTime   String
+  endTime     String
+  clientName  String
+  clientPhone String
+  vehicle     String?
+  address     String?
+  status      String        @default("pending")
+  delivery    String        @default("presencial") // "presencial" | "leva-e-traz"
+  notes       String?
+  paymentId   String?
+  paidAt      DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  items       BookingItem[]
+  referral    Referral?
+
+  @@index([date, status])
+}
+
+model VehicleType {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  active    Boolean   @default(true)
+  sort      Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Client {
+  id          String   @id @default(cuid())
+  phone       String   @unique
+  name        String?
+  address     String?
+  vehicleType String?
+  vehicleInfo String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BookingItem {
+  id              String   @id @default(cuid())
+  bookingId       String
+  booking         Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  serviceId       String
+  name            String
+  priceCents      Int
+  durationMinutes Int
+
+  @@index([bookingId])
+  @@index([serviceId])
+}
+
+model Gift {
+  id          String    @id @default(cuid())
+  name        String
+  description String    @default("")
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  referrals   Referral[]
+}
+
+model Referral {
+  id            String    @id @default(cuid())
+  referrerPhone String
+  clientPhone   String
+  booking       Booking?  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  bookingId     String?   @unique
+  gift          Gift?     @relation(fields: [giftId], references: [id], onDelete: SetNull)
+  giftId        String?
+  status        String    @default("pending") // pending | rewarded
+  rewardedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@unique([referrerPhone, clientPhone])
+  @@index([referrerPhone])
+  @@index([clientPhone])
+}
+
+model WorkingDay {
+  id                   Int     @id @default(autoincrement())
+  dayOfWeek            Int     @unique
+  enabled              Boolean @default(true)
+  morningStart         String  @default("07:00")
+  morningEnd           String  @default("11:30")
+  afternoonStart       String  @default("13:00")
+  afternoonEnd         String  @default("18:00")
+  startIncrementMinutes Int    @default(90)
+  fullDayMinutes       Int     @default(270)
+  enabledSlots         String  @default("07:00,08:30,10:00,13:00,14:30,16:00")
+}
+
+model SiteConfig {
+  id            Int    @id @default(1)
+  businessName  String @default("Box Car")
+  whatsapp      String @default("")
+  instagram     String @default("https://www.instagram.com/boxcar.ac/")
+  phone         String @default("")
+  address       String @default("Rua W5, nº 61 - Conjunto Tucumã, Rio Branco - AC, 69917-400")
+  hoursNote     String @default("Segunda a Sábado • 07h às 18h")
+  heroTitle     String @default("Estética automotiva premium")
+  heroSubtitle  String @default("Cuidado profissional para o seu veículo em Rio Branco - AC.")
+  aboutTitle    String @default("O cuidado que o seu carro merece")
+  aboutText     String @default("A Box Car é especializada em estética automotiva em Rio Branco - AC. Atendimento agendado, produto de qualidade e acabamento impecável em cada detalhe.")
+  pixKey        String @default("")
+  referralEnabled Boolean @default(false)
+  whatsappApiToken String @default("")
+  whatsappApiPhone String @default("")
+  pixWebhookSecret String @default("")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("admin") // "superadmin" | "admin"
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
