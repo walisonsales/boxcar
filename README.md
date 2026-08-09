@@ -20,6 +20,8 @@ npm run dev
 
 Abra http://localhost:3000.
 
+**Produção:** https://boxcar-acre.vercel.app
+
 Caso o npm reclame de scripts de instalação bloqueados (Prisma):
 
 ```bash
